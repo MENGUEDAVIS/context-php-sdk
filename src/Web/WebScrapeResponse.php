@@ -140,7 +140,7 @@ final class WebScrapeResponse implements BaseModel
     public Screenshot $screenshot;
 
     /**
-     * Final URL after redirects and browser actions.
+     * Final URL after redirects and browser actions. When the site blocks the request, the URL the request reached before the block.
      */
     #[Required]
     public string $url;
@@ -433,7 +433,7 @@ final class WebScrapeResponse implements BaseModel
     }
 
     /**
-     * Final URL after redirects and browser actions.
+     * Final URL after redirects and browser actions. When the site blocks the request, the URL the request reached before the block.
      */
     public function withURL(string $url): self
     {
