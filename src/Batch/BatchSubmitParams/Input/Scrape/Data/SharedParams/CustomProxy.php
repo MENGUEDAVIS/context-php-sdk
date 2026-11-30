@@ -27,12 +27,21 @@ final class CustomProxy implements BaseModel
     #[Required]
     public string $host;
 
+    /**
+     * Port the proxy listens on, from 1 to 65535.
+     */
     #[Required]
     public int $port;
 
+    /**
+     * Password for proxy authentication, if it needs one.
+     */
     #[Optional]
     public ?string $password;
 
+    /**
+     * Username for proxy authentication, if it needs one.
+     */
     #[Optional]
     public ?string $username;
 
@@ -88,6 +97,9 @@ final class CustomProxy implements BaseModel
         return $self;
     }
 
+    /**
+     * Port the proxy listens on, from 1 to 65535.
+     */
     public function withPort(int $port): self
     {
         $self = clone $this;
@@ -96,6 +108,9 @@ final class CustomProxy implements BaseModel
         return $self;
     }
 
+    /**
+     * Password for proxy authentication, if it needs one.
+     */
     public function withPassword(string $password): self
     {
         $self = clone $this;
@@ -104,6 +119,9 @@ final class CustomProxy implements BaseModel
         return $self;
     }
 
+    /**
+     * Username for proxy authentication, if it needs one.
+     */
     public function withUsername(string $username): self
     {
         $self = clone $this;
