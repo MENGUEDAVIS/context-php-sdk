@@ -15,7 +15,10 @@ use ContextDev\People\PersonEnrichParams\TimeoutOpts;
 use ContextDev\People\PersonEnrichParams\Zdr;
 use ContextDev\People\PersonEnrichResponse;
 use ContextDev\People\PersonSearchParams\Filters;
+use ContextDev\People\PersonSearchParams\Function_;
 use ContextDev\People\PersonSearchParams\Mode;
+use ContextDev\People\PersonSearchParams\Seniority;
+use ContextDev\People\PersonSearchParams\Type;
 use ContextDev\People\PersonSearchResponse;
 use ContextDev\RequestOptions;
 use ContextDev\ServiceContracts\PeopleContract;
@@ -99,25 +102,49 @@ final class PeopleService implements PeopleContract
     /**
      * @api
      *
-     * Find people from a plain-language description, such as `VPs of sales at solar companies in California`. Each result includes the current role and employer, location, years of experience, skills, schools, and public profile URLs. Pages with no matches are free.
+     * Find people from a plain-language description, such as `VPs of sales at solar companies in California` (`semantic`, the default), or from exact filters such as titles, location and years of experience (`explicit`). Each result includes the current role and employer, location, years of experience, skills, schools, and public profile URLs. Pages with no matches are free.
      *
      * @param string $query Plain-language description of the people to find. Up to 500 characters in `fast` mode and 5000 in `ultra` mode.
-     * @param string $cursor Cursor from the previous page's `next_cursor`. Omit for the first page. Send the same `query`, `mode`, and `filters` with it.
+     * @param Type|value-of<Type> $type Search with exact filters. Every result matches all of them.
+     * @param string $cursor Cursor from the previous page's `next_cursor`. Omit for the first page. Send the same filters with it.
      * @param Filters|FiltersShape $filters constraints every result must match, in addition to `query`
      * @param Mode|value-of<Mode> $mode `fast` matches people on basic criteria such as role, location, or background; `ultra` runs a deeper search, checks every candidate against each criterion in your query, and adds a `match` score. Complex `ultra` searches can take up to 30 seconds, so set your client timeout to match.
      * @param list<string> $tags Labels for this request. Filter usage and request logs by them in the dashboard or with `GET /org/logs`.
      * @param \ContextDev\People\PersonSearchParams\Zdr|value-of<\ContextDev\People\PersonSearchParams\Zdr> $zdr `enabled` turns on zero data retention. Returns 403 `ZDR_NOT_ENABLED` unless your organization has ZDR.
+     * @param list<string> $cities cities people live in
+     * @param list<string> $companyDomains Website domains of current employers to include, such as `stripe.com`.
+     * @param list<string> $countries countries people live in, as ISO 3166-1 alpha-2 codes such as `US`
+     * @param list<string> $excludedCompanyDomains website domains of current employers to exclude
+     * @param list<Function_|value-of<Function_>> $functions job functions of the current role
+     * @param list<string> $regions states or provinces people live in, by full name, such as `California`
+     * @param list<Seniority|value-of<Seniority>> $seniorities seniority levels of the current role
+     * @param list<string> $skills skills listed on the profile; any one matches
+     * @param list<string> $titles current job titles; a title matches when it contains every word of any one entry (`vp sales` matches `VP of Sales, EMEA`)
+     * @param int $yearsOfExperienceMax maximum years of professional experience
+     * @param int $yearsOfExperienceMin minimum years of professional experience
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function search(
         string $query,
+        Type|string $type,
         ?string $cursor = null,
         Filters|array|null $filters = null,
         Mode|string $mode = 'fast',
         ?array $tags = null,
         \ContextDev\People\PersonSearchParams\Zdr|string|null $zdr = null,
+        array $cities = [],
+        ?array $companyDomains = null,
+        array $countries = [],
+        ?array $excludedCompanyDomains = null,
+        array $functions = [],
+        array $regions = [],
+        array $seniorities = [],
+        array $skills = [],
+        array $titles = [],
+        ?int $yearsOfExperienceMax = null,
+        ?int $yearsOfExperienceMin = null,
         RequestOptions|array|null $requestOptions = null,
     ): PersonSearchResponse {
         $params = Util::removeNulls(
@@ -127,7 +154,19 @@ final class PeopleService implements PeopleContract
                 'filters' => $filters,
                 'mode' => $mode,
                 'tags' => $tags,
+                'type' => $type,
                 'zdr' => $zdr,
+                'cities' => $cities,
+                'companyDomains' => $companyDomains,
+                'countries' => $countries,
+                'excludedCompanyDomains' => $excludedCompanyDomains,
+                'functions' => $functions,
+                'regions' => $regions,
+                'seniorities' => $seniorities,
+                'skills' => $skills,
+                'titles' => $titles,
+                'yearsOfExperienceMax' => $yearsOfExperienceMax,
+                'yearsOfExperienceMin' => $yearsOfExperienceMin,
             ],
         );
 

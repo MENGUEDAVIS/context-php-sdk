@@ -50,7 +50,8 @@ final class PeopleTest extends TestCase
         }
 
         $result = $this->client->people->search(
-            query: 'VPs of sales at solar companies in California'
+            query: 'VPs of sales at solar companies in California',
+            type: 'explicit'
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
@@ -74,7 +75,19 @@ final class PeopleTest extends TestCase
             ],
             mode: 'fast',
             tags: ['production', 'team-alpha'],
+            type: 'explicit',
             zdr: 'enabled',
+            cities: ['x'],
+            companyDomains: ['string'],
+            countries: ['US', 'CA'],
+            excludedCompanyDomains: ['string'],
+            functions: ['accounting'],
+            regions: ['x'],
+            seniorities: ['internship'],
+            skills: ['x'],
+            titles: ['speech therapist', 'speech language pathologist'],
+            yearsOfExperienceMax: 0,
+            yearsOfExperienceMin: 3,
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

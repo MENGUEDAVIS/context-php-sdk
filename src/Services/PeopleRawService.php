@@ -17,7 +17,10 @@ use ContextDev\People\PersonEnrichParams\Zdr;
 use ContextDev\People\PersonEnrichResponse;
 use ContextDev\People\PersonSearchParams;
 use ContextDev\People\PersonSearchParams\Filters;
+use ContextDev\People\PersonSearchParams\Function_;
 use ContextDev\People\PersonSearchParams\Mode;
+use ContextDev\People\PersonSearchParams\Seniority;
+use ContextDev\People\PersonSearchParams\Type;
 use ContextDev\People\PersonSearchResponse;
 use ContextDev\RequestOptions;
 use ContextDev\ServiceContracts\PeopleRawContract;
@@ -85,7 +88,7 @@ final class PeopleRawService implements PeopleRawContract
     /**
      * @api
      *
-     * Find people from a plain-language description, such as `VPs of sales at solar companies in California`. Each result includes the current role and employer, location, years of experience, skills, schools, and public profile URLs. Pages with no matches are free.
+     * Find people from a plain-language description, such as `VPs of sales at solar companies in California` (`semantic`, the default), or from exact filters such as titles, location and years of experience (`explicit`). Each result includes the current role and employer, location, years of experience, skills, schools, and public profile URLs. Pages with no matches are free.
      *
      * @param array{
      *   query: string,
@@ -93,7 +96,19 @@ final class PeopleRawService implements PeopleRawContract
      *   filters?: Filters|FiltersShape,
      *   mode?: Mode|value-of<Mode>,
      *   tags?: list<string>,
+     *   type: Type|value-of<Type>,
      *   zdr?: PersonSearchParams\Zdr|value-of<PersonSearchParams\Zdr>,
+     *   cities?: list<string>,
+     *   companyDomains?: list<string>,
+     *   countries?: list<string>,
+     *   excludedCompanyDomains?: list<string>,
+     *   functions?: list<Function_|value-of<Function_>>,
+     *   regions?: list<string>,
+     *   seniorities?: list<Seniority|value-of<Seniority>>,
+     *   skills?: list<string>,
+     *   titles?: list<string>,
+     *   yearsOfExperienceMax?: int,
+     *   yearsOfExperienceMin?: int,
      * }|PersonSearchParams $params
      * @param RequestOpts|null $requestOptions
      *
