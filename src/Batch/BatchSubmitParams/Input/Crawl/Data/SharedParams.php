@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data;
 
 use ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\Action;
+use ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\CustomProxy;
 use ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\IncludeFrames;
 use ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\IncludeFrames\UnionMember1;
 use ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\Parsers;
@@ -25,6 +26,7 @@ use ContextDev\Core\Contracts\BaseModel;
  * @phpstan-import-type ProfileVariants from \ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\Profile
  * @phpstan-import-type WaitForVariants from \ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\WaitFor
  * @phpstan-import-type ActionShape from \ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\Action
+ * @phpstan-import-type CustomProxyShape from \ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\CustomProxy
  * @phpstan-import-type IncludeFramesShape from \ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\IncludeFrames
  * @phpstan-import-type ParsersShape from \ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\Parsers
  * @phpstan-import-type ProfileShape from \ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\SharedParams\Profile
@@ -34,6 +36,7 @@ use ContextDev\Core\Contracts\BaseModel;
  * @phpstan-type SharedParamsShape = array{
  *   actions?: list<ActionShape>|null,
  *   country?: string|null,
+ *   customProxy?: null|CustomProxy|CustomProxyShape,
  *   dismissCookies?: bool|null,
  *   dismissPopups?: bool|null,
  *   excludeSelectors?: list<string>|null,
@@ -67,6 +70,12 @@ final class SharedParams implements BaseModel
      */
     #[Optional]
     public ?string $country;
+
+    /**
+     * Your own HTTP proxy. The page is fetched only through it and skips the cache. Not supported in batches, and cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+     */
+    #[Optional]
+    public ?CustomProxy $customProxy;
 
     /**
      * Accept cookie banners before actions and capture.
@@ -171,6 +180,7 @@ final class SharedParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param list<ActionShape>|null $actions
+     * @param CustomProxy|CustomProxyShape|null $customProxy
      * @param list<string>|null $excludeSelectors
      * @param array<string,string>|null $headers
      * @param IncludeFramesShape|null $includeFrames
@@ -184,6 +194,7 @@ final class SharedParams implements BaseModel
     public static function with(
         ?array $actions = null,
         ?string $country = null,
+        CustomProxy|array|null $customProxy = null,
         ?bool $dismissCookies = null,
         ?bool $dismissPopups = null,
         ?array $excludeSelectors = null,
@@ -202,6 +213,7 @@ final class SharedParams implements BaseModel
 
         null !== $actions && $self['actions'] = $actions;
         null !== $country && $self['country'] = $country;
+        null !== $customProxy && $self['customProxy'] = $customProxy;
         null !== $dismissCookies && $self['dismissCookies'] = $dismissCookies;
         null !== $dismissPopups && $self['dismissPopups'] = $dismissPopups;
         null !== $excludeSelectors && $self['excludeSelectors'] = $excludeSelectors;
@@ -239,6 +251,19 @@ final class SharedParams implements BaseModel
     {
         $self = clone $this;
         $self['country'] = $country;
+
+        return $self;
+    }
+
+    /**
+     * Your own HTTP proxy. The page is fetched only through it and skips the cache. Not supported in batches, and cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+     *
+     * @param CustomProxy|CustomProxyShape $customProxy
+     */
+    public function withCustomProxy(CustomProxy|array $customProxy): self
+    {
+        $self = clone $this;
+        $self['customProxy'] = $customProxy;
 
         return $self;
     }

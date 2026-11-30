@@ -189,6 +189,12 @@ final class BatchTest extends TestCase
                             ['action' => 'Click the product details tab', 'type' => 'perform'],
                         ],
                         'country' => 'US',
+                        'customProxy' => [
+                            'host' => 'host',
+                            'port' => 1,
+                            'password' => 'x',
+                            'username' => 'x',
+                        ],
                         'dismissCookies' => true,
                         'dismissPopups' => true,
                         'excludeSelectors' => ['P'],
