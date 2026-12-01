@@ -14,6 +14,7 @@ use ContextDev\Web\WebAnswersResponse;
 use ContextDev\Web\WebExtractCompetitorsResponse;
 use ContextDev\Web\WebExtractStyleguideParams\ColorScheme;
 use ContextDev\Web\WebExtractStyleguideResponse;
+use ContextDev\Web\WebMapURLsParams\CustomProxy;
 use ContextDev\Web\WebMapURLsResponse;
 use ContextDev\Web\WebScrapeParams\Formats;
 use ContextDev\Web\WebScrapeParams\HighlightsParams;
@@ -44,6 +45,7 @@ use ContextDev\Web\WebWebCrawlMdResponse;
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebAnswersParams\TimeoutOpts
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebExtractCompetitorsParams\TimeoutOpts as TimeoutOptsShape1
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebExtractStyleguideParams\TimeoutOpts as TimeoutOptsShape2
+ * @phpstan-import-type CustomProxyShape from \ContextDev\Web\WebMapURLsParams\CustomProxy
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebMapURLsParams\TimeoutOpts as TimeoutOptsShape3
  * @phpstan-import-type FormatsShape from \ContextDev\Web\WebScrapeParams\Formats
  * @phpstan-import-type HighlightsParamsShape from \ContextDev\Web\WebScrapeParams\HighlightsParams
@@ -61,6 +63,7 @@ use ContextDev\Web\WebWebCrawlMdResponse;
  * @phpstan-import-type LanguagesShape from \ContextDev\Web\WebSearchParams\Languages
  * @phpstan-import-type MarkdownOptionsShape from \ContextDev\Web\WebSearchParams\MarkdownOptions
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebSearchParams\TimeoutOpts as TimeoutOptsShape6
+ * @phpstan-import-type CustomProxyShape from \ContextDev\Web\WebWebCrawlMdParams\CustomProxy as CustomProxyShape1
  * @phpstan-import-type IncludeFramesShape from \ContextDev\Web\WebWebCrawlMdParams\IncludeFrames
  * @phpstan-import-type PdfShape from \ContextDev\Web\WebWebCrawlMdParams\Pdf
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebWebCrawlMdParams\TimeoutOpts as TimeoutOptsShape7
@@ -147,6 +150,7 @@ interface WebContract
      * @api
      *
      * @param string $domain Domain to map, such as `stripe.com`.
+     * @param CustomProxy|CustomProxyShape $customProxy Your own HTTP proxy. The site is fetched only through it and skips the cache.
      * @param string $excludeURLRegex leave out URLs matching this regex, even when they match `urlRegex`
      * @param array<string,string> $headers HTTP headers to send to the target site. Requests with headers skip the cache.
      * @param bool $includeSubdomains include URLs on subdomains
@@ -164,6 +168,7 @@ interface WebContract
      */
     public function mapUrls(
         string $domain,
+        CustomProxy|array|null $customProxy = null,
         ?string $excludeURLRegex = null,
         ?array $headers = null,
         bool $includeSubdomains = false,
@@ -306,6 +311,7 @@ interface WebContract
      *
      * @param string $url start URL, including `http://` or `https://`
      * @param \ContextDev\Web\WebWebCrawlMdParams\Country|value-of<\ContextDev\Web\WebWebCrawlMdParams\Country> $country country to fetch from, as an ISO 3166-1 alpha-2 code
+     * @param \ContextDev\Web\WebWebCrawlMdParams\CustomProxy|CustomProxyShape1 $customProxy Your own HTTP proxy. Pages are fetched only through it and skip the cache. Cannot be combined with `country`.
      * @param list<string>|null $excludeSelectors Remove elements matching these CSS selectors. Overrides `includeSelectors`.
      * @param string $excludeURLRegex Never follow or scrape URLs matching this regex, even when they match `urlRegex`. The start URL is always scraped.
      * @param bool $followSubdomains Follow links to subdomains of the start URL's domain, such as `docs.example.com` from `example.com`. `www` and the apex domain always count as the same site.
@@ -335,6 +341,7 @@ interface WebContract
     public function webCrawlMd(
         string $url,
         \ContextDev\Web\WebWebCrawlMdParams\Country|string|null $country = null,
+        \ContextDev\Web\WebWebCrawlMdParams\CustomProxy|array|null $customProxy = null,
         ?array $excludeSelectors = null,
         ?string $excludeURLRegex = null,
         bool $followSubdomains = false,

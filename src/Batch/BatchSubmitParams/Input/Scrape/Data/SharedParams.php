@@ -72,7 +72,7 @@ final class SharedParams implements BaseModel
     public ?string $country;
 
     /**
-     * Your own HTTP proxy. The page is fetched only through it and skips the cache. Not supported in batches, and cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+     * Your own HTTP proxy. The page is fetched only through it and skips the cache. Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
      */
     #[Optional]
     public ?CustomProxy $customProxy;
@@ -256,7 +256,7 @@ final class SharedParams implements BaseModel
     }
 
     /**
-     * Your own HTTP proxy. The page is fetched only through it and skips the cache. Not supported in batches, and cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
+     * Your own HTTP proxy. The page is fetched only through it and skips the cache. Cannot be combined with `country`, `profile`, `productParams.dedupeImages`, or prebuilt parsers other than `emails`, `phone-numbers`, and `links`.
      *
      * @param CustomProxy|CustomProxyShape $customProxy
      */

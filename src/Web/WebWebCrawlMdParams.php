@@ -10,6 +10,7 @@ use ContextDev\Core\Concerns\SdkModel;
 use ContextDev\Core\Concerns\SdkParams;
 use ContextDev\Core\Contracts\BaseModel;
 use ContextDev\Web\WebWebCrawlMdParams\Country;
+use ContextDev\Web\WebWebCrawlMdParams\CustomProxy;
 use ContextDev\Web\WebWebCrawlMdParams\IncludeFrames;
 use ContextDev\Web\WebWebCrawlMdParams\IncludeFrames\UnionMember1;
 use ContextDev\Web\WebWebCrawlMdParams\Pdf;
@@ -23,6 +24,7 @@ use ContextDev\Web\WebWebCrawlMdParams\Zdr;
  * @see ContextDev\Services\WebService::webCrawlMd()
  *
  * @phpstan-import-type IncludeFramesVariants from \ContextDev\Web\WebWebCrawlMdParams\IncludeFrames
+ * @phpstan-import-type CustomProxyShape from \ContextDev\Web\WebWebCrawlMdParams\CustomProxy
  * @phpstan-import-type IncludeFramesShape from \ContextDev\Web\WebWebCrawlMdParams\IncludeFrames
  * @phpstan-import-type PdfShape from \ContextDev\Web\WebWebCrawlMdParams\Pdf
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebWebCrawlMdParams\TimeoutOpts
@@ -30,6 +32,7 @@ use ContextDev\Web\WebWebCrawlMdParams\Zdr;
  * @phpstan-type WebWebCrawlMdParamsShape = array{
  *   url: string,
  *   country?: null|Country|value-of<Country>,
+ *   customProxy?: null|CustomProxy|CustomProxyShape,
  *   excludeSelectors?: list<string>|null,
  *   excludeURLRegex?: string|null,
  *   followSubdomains?: bool|null,
@@ -73,6 +76,12 @@ final class WebWebCrawlMdParams implements BaseModel
      */
     #[Optional(enum: Country::class)]
     public ?string $country;
+
+    /**
+     * Your own HTTP proxy. Pages are fetched only through it and skip the cache. Cannot be combined with `country`.
+     */
+    #[Optional]
+    public ?CustomProxy $customProxy;
 
     /**
      * Remove elements matching these CSS selectors. Overrides `includeSelectors`.
@@ -245,6 +254,7 @@ final class WebWebCrawlMdParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param Country|value-of<Country>|null $country
+     * @param CustomProxy|CustomProxyShape|null $customProxy
      * @param list<string>|null $excludeSelectors
      * @param IncludeFramesShape|null $includeFrames
      * @param list<string>|null $includeSelectors
@@ -258,6 +268,7 @@ final class WebWebCrawlMdParams implements BaseModel
     public static function with(
         string $url,
         Country|string|null $country = null,
+        CustomProxy|array|null $customProxy = null,
         ?array $excludeSelectors = null,
         ?string $excludeURLRegex = null,
         ?bool $followSubdomains = null,
@@ -286,6 +297,7 @@ final class WebWebCrawlMdParams implements BaseModel
         $self['url'] = $url;
 
         null !== $country && $self['country'] = $country;
+        null !== $customProxy && $self['customProxy'] = $customProxy;
         null !== $excludeSelectors && $self['excludeSelectors'] = $excludeSelectors;
         null !== $excludeURLRegex && $self['excludeURLRegex'] = $excludeURLRegex;
         null !== $followSubdomains && $self['followSubdomains'] = $followSubdomains;
@@ -332,6 +344,19 @@ final class WebWebCrawlMdParams implements BaseModel
     {
         $self = clone $this;
         $self['country'] = $country;
+
+        return $self;
+    }
+
+    /**
+     * Your own HTTP proxy. Pages are fetched only through it and skip the cache. Cannot be combined with `country`.
+     *
+     * @param CustomProxy|CustomProxyShape $customProxy
+     */
+    public function withCustomProxy(CustomProxy|array $customProxy): self
+    {
+        $self = clone $this;
+        $self['customProxy'] = $customProxy;
 
         return $self;
     }

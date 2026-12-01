@@ -9,6 +9,7 @@ use ContextDev\Core\Attributes\Required;
 use ContextDev\Core\Concerns\SdkModel;
 use ContextDev\Core\Concerns\SdkParams;
 use ContextDev\Core\Contracts\BaseModel;
+use ContextDev\Web\WebMapURLsParams\CustomProxy;
 use ContextDev\Web\WebMapURLsParams\TimeoutOpts;
 use ContextDev\Web\WebMapURLsParams\Zdr;
 
@@ -17,10 +18,12 @@ use ContextDev\Web\WebMapURLsParams\Zdr;
  *
  * @see ContextDev\Services\WebService::mapUrls()
  *
+ * @phpstan-import-type CustomProxyShape from \ContextDev\Web\WebMapURLsParams\CustomProxy
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebMapURLsParams\TimeoutOpts
  *
  * @phpstan-type WebMapURLsParamsShape = array{
  *   domain: string,
+ *   customProxy?: null|CustomProxy|CustomProxyShape,
  *   excludeURLRegex?: string|null,
  *   headers?: array<string,string>|null,
  *   includeSubdomains?: bool|null,
@@ -45,6 +48,12 @@ final class WebMapURLsParams implements BaseModel
      */
     #[Required]
     public string $domain;
+
+    /**
+     * Your own HTTP proxy. The site is fetched only through it and skips the cache.
+     */
+    #[Optional]
+    public ?CustomProxy $customProxy;
 
     /**
      * Leave out URLs matching this regex, even when they match `urlRegex`.
@@ -144,6 +153,7 @@ final class WebMapURLsParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param CustomProxy|CustomProxyShape|null $customProxy
      * @param array<string,string>|null $headers
      * @param list<string>|null $policies
      * @param list<string>|null $tags
@@ -152,6 +162,7 @@ final class WebMapURLsParams implements BaseModel
      */
     public static function with(
         string $domain,
+        CustomProxy|array|null $customProxy = null,
         ?string $excludeURLRegex = null,
         ?array $headers = null,
         ?bool $includeSubdomains = null,
@@ -168,6 +179,7 @@ final class WebMapURLsParams implements BaseModel
 
         $self['domain'] = $domain;
 
+        null !== $customProxy && $self['customProxy'] = $customProxy;
         null !== $excludeURLRegex && $self['excludeURLRegex'] = $excludeURLRegex;
         null !== $headers && $self['headers'] = $headers;
         null !== $includeSubdomains && $self['includeSubdomains'] = $includeSubdomains;
@@ -190,6 +202,19 @@ final class WebMapURLsParams implements BaseModel
     {
         $self = clone $this;
         $self['domain'] = $domain;
+
+        return $self;
+    }
+
+    /**
+     * Your own HTTP proxy. The site is fetched only through it and skips the cache.
+     *
+     * @param CustomProxy|CustomProxyShape $customProxy
+     */
+    public function withCustomProxy(CustomProxy|array $customProxy): self
+    {
+        $self = clone $this;
+        $self['customProxy'] = $customProxy;
 
         return $self;
     }

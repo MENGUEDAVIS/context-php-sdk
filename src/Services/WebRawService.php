@@ -22,6 +22,7 @@ use ContextDev\Web\WebExtractStyleguideParams;
 use ContextDev\Web\WebExtractStyleguideParams\ColorScheme;
 use ContextDev\Web\WebExtractStyleguideResponse;
 use ContextDev\Web\WebMapURLsParams;
+use ContextDev\Web\WebMapURLsParams\CustomProxy;
 use ContextDev\Web\WebMapURLsResponse;
 use ContextDev\Web\WebScrapeParams;
 use ContextDev\Web\WebScrapeParams\Formats;
@@ -54,6 +55,7 @@ use ContextDev\Web\WebWebCrawlMdResponse;
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebAnswersParams\TimeoutOpts
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebExtractCompetitorsParams\TimeoutOpts as TimeoutOptsShape1
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebExtractStyleguideParams\TimeoutOpts as TimeoutOptsShape2
+ * @phpstan-import-type CustomProxyShape from \ContextDev\Web\WebMapURLsParams\CustomProxy
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebMapURLsParams\TimeoutOpts as TimeoutOptsShape3
  * @phpstan-import-type FormatsShape from \ContextDev\Web\WebScrapeParams\Formats
  * @phpstan-import-type HighlightsParamsShape from \ContextDev\Web\WebScrapeParams\HighlightsParams
@@ -71,6 +73,7 @@ use ContextDev\Web\WebWebCrawlMdResponse;
  * @phpstan-import-type LanguagesShape from \ContextDev\Web\WebSearchParams\Languages
  * @phpstan-import-type MarkdownOptionsShape from \ContextDev\Web\WebSearchParams\MarkdownOptions
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebSearchParams\TimeoutOpts as TimeoutOptsShape6
+ * @phpstan-import-type CustomProxyShape from \ContextDev\Web\WebWebCrawlMdParams\CustomProxy as CustomProxyShape1
  * @phpstan-import-type IncludeFramesShape from \ContextDev\Web\WebWebCrawlMdParams\IncludeFrames
  * @phpstan-import-type PdfShape from \ContextDev\Web\WebWebCrawlMdParams\Pdf
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebWebCrawlMdParams\TimeoutOpts as TimeoutOptsShape7
@@ -208,6 +211,7 @@ final class WebRawService implements WebRawContract
      *
      * @param array{
      *   domain: string,
+     *   customProxy?: CustomProxy|CustomProxyShape,
      *   excludeURLRegex?: string,
      *   headers?: array<string,string>,
      *   includeSubdomains?: bool,
@@ -397,6 +401,7 @@ final class WebRawService implements WebRawContract
      * @param array{
      *   url: string,
      *   country?: value-of<WebWebCrawlMdParams\Country>,
+     *   customProxy?: WebWebCrawlMdParams\CustomProxy|CustomProxyShape1,
      *   excludeSelectors?: list<string>|null,
      *   excludeURLRegex?: string,
      *   followSubdomains?: bool,

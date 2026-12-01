@@ -139,6 +139,9 @@ final class WebTest extends TestCase
 
         $result = $this->client->web->mapUrls(
             domain: 'stripe.com',
+            customProxy: [
+                'host' => 'host', 'port' => 1, 'password' => 'x', 'username' => 'x',
+            ],
             excludeURLRegex: '/tag/|/author/',
             headers: ['foo' => 'J!'],
             includeSubdomains: true,
@@ -349,6 +352,9 @@ final class WebTest extends TestCase
         $result = $this->client->web->webCrawlMd(
             url: 'https://example.com',
             country: 'de',
+            customProxy: [
+                'host' => 'host', 'port' => 1, 'password' => 'x', 'username' => 'x',
+            ],
             excludeSelectors: ['x'],
             excludeURLRegex: '/tag/|/author/',
             followSubdomains: true,
