@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ContextDev\Web\WebScrapeParams\ParseParams\UnionMember1;
 
 /**
- * Order of `data.reviews` for `google-maps-reviews`. `newest`, `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest` returns the earliest reviews first.
+ * Order of `data.reviews` for `google-maps-reviews`, default `newest`. `newest`, `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest` returns the earliest reviews first. Only this parser accepts it.
  */
 enum Sort: string
 {

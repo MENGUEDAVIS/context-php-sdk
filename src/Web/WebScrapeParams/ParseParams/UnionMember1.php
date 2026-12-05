@@ -76,7 +76,7 @@ final class UnionMember1 implements BaseModel
     public ?int $limit;
 
     /**
-     * Order of `data.reviews` for `google-maps-reviews`. `newest`, `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest` returns the earliest reviews first.
+     * Order of `data.reviews` for `google-maps-reviews`, default `newest`. `newest`, `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest` returns the earliest reviews first. Only this parser accepts it.
      *
      * @var value-of<Sort>|null $sort
      */
@@ -192,7 +192,7 @@ final class UnionMember1 implements BaseModel
     }
 
     /**
-     * Order of `data.reviews` for `google-maps-reviews`. `newest`, `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest` returns the earliest reviews first.
+     * Order of `data.reviews` for `google-maps-reviews`, default `newest`. `newest`, `relevant`, `highest`, and `lowest` use the same orders as Google Maps; `oldest` returns the earliest reviews first. Only this parser accepts it.
      *
      * @param Sort|value-of<Sort> $sort
      */
