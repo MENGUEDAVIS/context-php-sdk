@@ -32,7 +32,7 @@ class ClientTest extends TestCase
             requestOptions: ['transporter' => $transporter],
         );
 
-        $client->web->scrape(formats: [], url: 'https://example.com');
+        $client->web->scrape(url: 'https://example.com');
 
         $this->assertNotFalse($requested = $transporter->getRequests()[0] ?? false);
 

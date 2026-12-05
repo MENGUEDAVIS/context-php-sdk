@@ -257,9 +257,11 @@ final class WebRawService implements WebRawContract
      *
      * Turn any URL into Markdown, HTML, a screenshot, images, raw bytes, parsed fields, product data, highlights, or schema-matched JSON in one request. Choose the outputs in `formats`; each one succeeds or fails on its own. Handles PDF, Word, Excel, PowerPoint, and 40 other file formats.
      *
+     * Basic Markdown and HTML scrapes also work without an API key, with rate limits. Other outputs and options need an API key.
+     *
      * @param array{
-     *   formats: Formats|FormatsShape,
      *   url: string,
+     *   formats?: Formats|FormatsShape,
      *   highlightsParams?: HighlightsParams|HighlightsParamsShape,
      *   imageParams?: ImageParams|ImageParamsShape,
      *   jsonParams?: JsonParams|JsonParamsShape,
@@ -351,6 +353,8 @@ final class WebRawService implements WebRawContract
      * @api
      *
      * Search the web and get ranked results, with optional page Markdown or query-relevant passages for each one. Supports search operators and filters for domain, freshness, country, and language.
+     *
+     * Basic searches also work without an API key, with rate limits. Markdown and highlights need an API key.
      *
      * @param array{
      *   query: string,

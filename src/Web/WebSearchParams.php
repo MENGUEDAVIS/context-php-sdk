@@ -21,6 +21,8 @@ use ContextDev\Web\WebSearchParams\Zdr;
 /**
  * Search the web and get ranked results, with optional page Markdown or query-relevant passages for each one. Supports search operators and filters for domain, freshness, country, and language.
  *
+ * Basic searches also work without an API key, with rate limits. Markdown and highlights need an API key.
+ *
  * @see ContextDev\Services\WebService::search()
  *
  * @phpstan-import-type LanguagesVariants from \ContextDev\Web\WebSearchParams\Languages

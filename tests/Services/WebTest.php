@@ -166,10 +166,7 @@ final class WebTest extends TestCase
             $this->markTestSkipped('Mock server tests are disabled');
         }
 
-        $result = $this->client->web->scrape(
-            formats: [],
-            url: 'https://example.com'
-        );
+        $result = $this->client->web->scrape(url: 'https://example.com');
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(WebScrapeResponse::class, $result);
@@ -183,6 +180,7 @@ final class WebTest extends TestCase
         }
 
         $result = $this->client->web->scrape(
+            url: 'https://example.com',
             formats: [
                 'bytes' => true,
                 'highlights' => true,
@@ -194,7 +192,6 @@ final class WebTest extends TestCase
                 'product' => true,
                 'screenshot' => true,
             ],
-            url: 'https://example.com',
             highlightsParams: ['query' => 'x', 'maxCharacters' => 100],
             imageParams: ['dedupe' => 'none', 'enrich' => ['dimensions']],
             jsonParams: [

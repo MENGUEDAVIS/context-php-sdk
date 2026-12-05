@@ -9,7 +9,7 @@ use ContextDev\Core\Concerns\SdkModel;
 use ContextDev\Core\Contracts\BaseModel;
 
 /**
- * Outputs to return. Set at least one to `true`.
+ * Outputs to return. Set at least one to `true`. Defaults to Markdown only (`{ "markdown": true }`) when omitted.
  *
  * @phpstan-type FormatsShape = array{
  *   bytes?: bool|null,

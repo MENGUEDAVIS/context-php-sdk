@@ -25,6 +25,8 @@ use ContextDev\Web\WebScrapeParams\Zdr;
 /**
  * Turn any URL into Markdown, HTML, a screenshot, images, raw bytes, parsed fields, product data, highlights, or schema-matched JSON in one request. Choose the outputs in `formats`; each one succeeds or fails on its own. Handles PDF, Word, Excel, PowerPoint, and 40 other file formats.
  *
+ * Basic Markdown and HTML scrapes also work without an API key, with rate limits. Other outputs and options need an API key.
+ *
  * @see ContextDev\Services\WebService::scrape()
  *
  * @phpstan-import-type ParseParamsVariants from \ContextDev\Web\WebScrapeParams\ParseParams
@@ -40,8 +42,8 @@ use ContextDev\Web\WebScrapeParams\Zdr;
  * @phpstan-import-type TimeoutOptsShape from \ContextDev\Web\WebScrapeParams\TimeoutOpts
  *
  * @phpstan-type WebScrapeParamsShape = array{
- *   formats: Formats|FormatsShape,
  *   url: string,
+ *   formats?: null|Formats|FormatsShape,
  *   highlightsParams?: null|HighlightsParams|HighlightsParamsShape,
  *   imageParams?: null|ImageParams|ImageParamsShape,
  *   jsonParams?: null|JsonParams|JsonParamsShape,
@@ -64,16 +66,16 @@ final class WebScrapeParams implements BaseModel
     use SdkParams;
 
     /**
-     * Outputs to return. Set at least one to `true`.
-     */
-    #[Required]
-    public Formats $formats;
-
-    /**
      * Public HTTP or HTTPS URL to scrape.
      */
     #[Required]
     public string $url;
+
+    /**
+     * Outputs to return. Set at least one to `true`. Defaults to Markdown only (`{ "markdown": true }`) when omitted.
+     */
+    #[Optional]
+    public ?Formats $formats;
 
     /**
      * Query for the `highlights` output. Required when `formats.highlights` is `true`, and allowed only then.
@@ -166,13 +168,13 @@ final class WebScrapeParams implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * WebScrapeParams::with(formats: ..., url: ...)
+     * WebScrapeParams::with(url: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new WebScrapeParams)->withFormats(...)->withURL(...)
+     * (new WebScrapeParams)->withURL(...)
      * ```
      */
     public function __construct()
@@ -185,7 +187,7 @@ final class WebScrapeParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param Formats|FormatsShape $formats
+     * @param Formats|FormatsShape|null $formats
      * @param HighlightsParams|HighlightsParamsShape|null $highlightsParams
      * @param ImageParams|ImageParamsShape|null $imageParams
      * @param JsonParams|JsonParamsShape|null $jsonParams
@@ -200,8 +202,8 @@ final class WebScrapeParams implements BaseModel
      * @param Zdr|value-of<Zdr>|null $zdr
      */
     public static function with(
-        Formats|array $formats,
         string $url,
+        Formats|array|null $formats = null,
         HighlightsParams|array|null $highlightsParams = null,
         ImageParams|array|null $imageParams = null,
         JsonParams|array|null $jsonParams = null,
@@ -218,9 +220,9 @@ final class WebScrapeParams implements BaseModel
     ): self {
         $self = new self;
 
-        $self['formats'] = $formats;
         $self['url'] = $url;
 
+        null !== $formats && $self['formats'] = $formats;
         null !== $highlightsParams && $self['highlightsParams'] = $highlightsParams;
         null !== $imageParams && $self['imageParams'] = $imageParams;
         null !== $jsonParams && $self['jsonParams'] = $jsonParams;
@@ -239,7 +241,18 @@ final class WebScrapeParams implements BaseModel
     }
 
     /**
-     * Outputs to return. Set at least one to `true`.
+     * Public HTTP or HTTPS URL to scrape.
+     */
+    public function withURL(string $url): self
+    {
+        $self = clone $this;
+        $self['url'] = $url;
+
+        return $self;
+    }
+
+    /**
+     * Outputs to return. Set at least one to `true`. Defaults to Markdown only (`{ "markdown": true }`) when omitted.
      *
      * @param Formats|FormatsShape $formats
      */
@@ -247,17 +260,6 @@ final class WebScrapeParams implements BaseModel
     {
         $self = clone $this;
         $self['formats'] = $formats;
-
-        return $self;
-    }
-
-    /**
-     * Public HTTP or HTTPS URL to scrape.
-     */
-    public function withURL(string $url): self
-    {
-        $self = clone $this;
-        $self['url'] = $url;
 
         return $self;
     }

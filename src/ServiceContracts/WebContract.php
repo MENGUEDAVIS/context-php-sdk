@@ -186,8 +186,8 @@ interface WebContract
     /**
      * @api
      *
-     * @param Formats|FormatsShape $formats Outputs to return. Set at least one to `true`.
      * @param string $url public HTTP or HTTPS URL to scrape
+     * @param Formats|FormatsShape $formats Outputs to return. Set at least one to `true`. Defaults to Markdown only (`{ "markdown": true }`) when omitted.
      * @param HighlightsParams|HighlightsParamsShape $highlightsParams Query for the `highlights` output. Required when `formats.highlights` is `true`, and allowed only then.
      * @param ImageParams|ImageParamsShape $imageParams Options for the `images` output. Requires `formats.images: true`.
      * @param JsonParams|JsonParamsShape $jsonParams Schema and instructions for the `json` output. Required when `formats.json` is `true`, and allowed only then.
@@ -206,8 +206,8 @@ interface WebContract
      * @throws APIException
      */
     public function scrape(
-        Formats|array $formats,
         string $url,
+        Formats|array $formats = ['markdown' => true],
         HighlightsParams|array|null $highlightsParams = null,
         ImageParams|array|null $imageParams = null,
         JsonParams|array|null $jsonParams = null,

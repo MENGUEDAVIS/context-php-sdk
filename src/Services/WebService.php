@@ -286,8 +286,10 @@ final class WebService implements WebContract
      *
      * Turn any URL into Markdown, HTML, a screenshot, images, raw bytes, parsed fields, product data, highlights, or schema-matched JSON in one request. Choose the outputs in `formats`; each one succeeds or fails on its own. Handles PDF, Word, Excel, PowerPoint, and 40 other file formats.
      *
-     * @param Formats|FormatsShape $formats Outputs to return. Set at least one to `true`.
+     * Basic Markdown and HTML scrapes also work without an API key, with rate limits. Other outputs and options need an API key.
+     *
      * @param string $url public HTTP or HTTPS URL to scrape
+     * @param Formats|FormatsShape $formats Outputs to return. Set at least one to `true`. Defaults to Markdown only (`{ "markdown": true }`) when omitted.
      * @param HighlightsParams|HighlightsParamsShape $highlightsParams Query for the `highlights` output. Required when `formats.highlights` is `true`, and allowed only then.
      * @param ImageParams|ImageParamsShape $imageParams Options for the `images` output. Requires `formats.images: true`.
      * @param JsonParams|JsonParamsShape $jsonParams Schema and instructions for the `json` output. Required when `formats.json` is `true`, and allowed only then.
@@ -306,8 +308,8 @@ final class WebService implements WebContract
      * @throws APIException
      */
     public function scrape(
-        Formats|array $formats,
         string $url,
+        Formats|array $formats = ['markdown' => true],
         HighlightsParams|array|null $highlightsParams = null,
         ImageParams|array|null $imageParams = null,
         JsonParams|array|null $jsonParams = null,
@@ -325,8 +327,8 @@ final class WebService implements WebContract
     ): WebScrapeResponse {
         $params = Util::removeNulls(
             [
-                'formats' => $formats,
                 'url' => $url,
+                'formats' => $formats,
                 'highlightsParams' => $highlightsParams,
                 'imageParams' => $imageParams,
                 'jsonParams' => $jsonParams,
@@ -424,6 +426,8 @@ final class WebService implements WebContract
      * @api
      *
      * Search the web and get ranked results, with optional page Markdown or query-relevant passages for each one. Supports search operators and filters for domain, freshness, country, and language.
+     *
+     * Basic searches also work without an API key, with rate limits. Markdown and highlights need an API key.
      *
      * @param string $query Search query. Accepts natural language and search operators such as `site:`, `-site:`, `inurl:`, `intitle:`, quoted phrases, and `OR`.
      * @param \ContextDev\Web\WebSearchParams\Country|value-of<\ContextDev\Web\WebSearchParams\Country> $country localize results to this country, as an ISO 3166-1 alpha-2 code such as `us` or `de`
