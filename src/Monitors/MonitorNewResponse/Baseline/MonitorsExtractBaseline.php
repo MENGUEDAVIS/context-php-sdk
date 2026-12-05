@@ -21,7 +21,7 @@ final class MonitorsExtractBaseline implements BaseModel
     use SdkModel;
 
     /**
-     * When the baseline was last captured or updated.
+     * When `data` was last extracted.
      */
     #[Required('captured_at')]
     public \DateTimeInterface $capturedAt;
@@ -84,7 +84,7 @@ final class MonitorsExtractBaseline implements BaseModel
     }
 
     /**
-     * When the baseline was last captured or updated.
+     * When `data` was last extracted.
      */
     public function withCapturedAt(\DateTimeInterface $capturedAt): self
     {
