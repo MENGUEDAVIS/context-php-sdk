@@ -30,8 +30,6 @@ namespace ContextDev\Batch\BatchSubmitParams\Input\Crawl\Data\ParseParams\UnionM
  * - `yelp-search`: Yelp search URLs with `find_desc` and `find_loc`; `start` sets the result offset. Returns up to 20 ranked organic businesses in `data.businesses`, with `total` and `pagination`.
  * - `yelp-reviews`: Yelp business URLs (`yelp.com/biz/{alias}`); optional `start` sets the offset. Returns up to 20 of the latest public reviews, always newest first, in `data.reviews`, with business details and `pagination.next_offset`. Each review has rating, full text, `updated_at`, and author (`id` from the reviewer profile URL, `url` linking to that profile, `name`, `location`, and `review_count`); owner replies and photos are not included. Unsupported sort and review filters are rejected; tracking parameters are ignored.
  * - `tripadvisor-reviews`: Tripadvisor hotel, restaurant, and attraction review URLs (`tripadvisor.com/Hotel_Review-g{geo}-d{id}-Reviews-….html`, on any Tripadvisor country domain); `-or{N}-` in the path sets the offset. Returns 20 reviews in `data.reviews` in the order Tripadvisor shows them, with `data.location` (`id`, `name`, `type`, `url`, `review_count`) and `pagination.next_offset`. Each review has `id`, `url`, `title`, full text, `rating`, `language`, `published_at`, `visit_month`, `helpful_votes`, `subratings`, `photo_urls`, `owner_response` (`text`, `published_at`, `author_name`), and `author` (`id`, `username`, `name`, `url`, `contribution_count`). An unknown location returns no reviews.
- * - `car-rental-availability`: avis.com and budget.com vehicle-availability search URLs. Returns every vehicle with pay-now and pay-later prices in `data.vehicles`.
- * - `car-rental-locations`: avis.com and budget.com `/locations?keyword=` URLs. Returns rental branches with codes, addresses, coordinates, and hours in `data.locations`.
  * - `emails`: Any page. Returns its email addresses in `data.emails` (`[{ email }]`), read from `mailto:` links, Cloudflare-protected addresses, and visible text.
  * - `phone-numbers`: Any page. Returns its valid phone numbers in E.164 format in `data.phone_numbers` (`[{ phone }]`), read from `tel:` links and visible text. Numbers without a country code are read for the country of the site TLD (US by default).
  * - `links`: Any page. Returns its unique HTTP and HTTPS links as absolute URLs in `data.links` (`[{ url, text }]`). `text` falls back to `aria-label` or image alt text and is `null` when a link has none.
@@ -85,10 +83,6 @@ enum Parser: string
     case YELP_REVIEWS = 'yelp-reviews';
 
     case TRIPADVISOR_REVIEWS = 'tripadvisor-reviews';
-
-    case CAR_RENTAL_AVAILABILITY = 'car-rental-availability';
-
-    case CAR_RENTAL_LOCATIONS = 'car-rental-locations';
 
     case EMAILS = 'emails';
 
