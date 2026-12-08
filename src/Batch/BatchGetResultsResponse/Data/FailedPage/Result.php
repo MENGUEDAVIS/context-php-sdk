@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage;
 
+use ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\ActionsApplied;
 use ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\Bytes;
 use ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\CacheMetadata;
 use ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\Highlights;
@@ -37,6 +38,7 @@ use ContextDev\Core\Contracts\BaseModel;
  * @phpstan-import-type ProductShape from \ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\Product
  * @phpstan-import-type ProfileShape from \ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\Profile
  * @phpstan-import-type ScreenshotShape from \ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\Screenshot
+ * @phpstan-import-type ActionsAppliedShape from \ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\ActionsApplied
  * @phpstan-import-type KeyMetadataShape from \ContextDev\Batch\BatchGetResultsResponse\Data\FailedPage\Result\KeyMetadata
  *
  * @phpstan-type ResultShape = array{
@@ -54,6 +56,7 @@ use ContextDev\Core\Contracts\BaseModel;
  *   requestID: string,
  *   screenshot: Screenshot|ScreenshotShape,
  *   url: string,
+ *   actionsApplied?: list<ActionsApplied|ActionsAppliedShape>|null,
  *   isPartial?: bool|null,
  *   keyMetadata?: null|KeyMetadata|KeyMetadataShape,
  * }
@@ -148,6 +151,14 @@ final class Result implements BaseModel
     public string $url;
 
     /**
+     * One outcome per action in `sharedParams.actions`, in request order. Present when actions ran. When any action is not `applied`, every requested output fails with `ACTION_FAILED` and the request is not billed.
+     *
+     * @var list<ActionsApplied>|null $actionsApplied
+     */
+    #[Optional(list: ActionsApplied::class)]
+    public ?array $actionsApplied;
+
+    /**
      * `true` when at least one requested output succeeded but others failed or are incomplete. Absent otherwise.
      */
     #[Optional]
@@ -224,6 +235,7 @@ final class Result implements BaseModel
      * @param Product|ProductShape $product
      * @param Profile|ProfileShape|null $profile
      * @param Screenshot|ScreenshotShape $screenshot
+     * @param list<ActionsApplied|ActionsAppliedShape>|null $actionsApplied
      * @param KeyMetadata|KeyMetadataShape|null $keyMetadata
      */
     public static function with(
@@ -241,6 +253,7 @@ final class Result implements BaseModel
         string $requestID,
         Screenshot|array $screenshot,
         string $url,
+        ?array $actionsApplied = null,
         ?bool $isPartial = null,
         KeyMetadata|array|null $keyMetadata = null,
     ): self {
@@ -261,6 +274,7 @@ final class Result implements BaseModel
         $self['screenshot'] = $screenshot;
         $self['url'] = $url;
 
+        null !== $actionsApplied && $self['actionsApplied'] = $actionsApplied;
         null !== $isPartial && $self['isPartial'] = $isPartial;
         null !== $keyMetadata && $self['keyMetadata'] = $keyMetadata;
 
@@ -441,6 +455,19 @@ final class Result implements BaseModel
     {
         $self = clone $this;
         $self['url'] = $url;
+
+        return $self;
+    }
+
+    /**
+     * One outcome per action in `sharedParams.actions`, in request order. Present when actions ran. When any action is not `applied`, every requested output fails with `ACTION_FAILED` and the request is not billed.
+     *
+     * @param list<ActionsApplied|ActionsAppliedShape> $actionsApplied
+     */
+    public function withActionsApplied(array $actionsApplied): self
+    {
+        $self = clone $this;
+        $self['actionsApplied'] = $actionsApplied;
 
         return $self;
     }

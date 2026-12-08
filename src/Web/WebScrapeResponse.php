@@ -8,6 +8,7 @@ use ContextDev\Core\Attributes\Optional;
 use ContextDev\Core\Attributes\Required;
 use ContextDev\Core\Concerns\SdkModel;
 use ContextDev\Core\Contracts\BaseModel;
+use ContextDev\Web\WebScrapeResponse\ActionsApplied;
 use ContextDev\Web\WebScrapeResponse\Bytes;
 use ContextDev\Web\WebScrapeResponse\CacheMetadata;
 use ContextDev\Web\WebScrapeResponse\Highlights;
@@ -35,6 +36,7 @@ use ContextDev\Web\WebScrapeResponse\Screenshot;
  * @phpstan-import-type ProductShape from \ContextDev\Web\WebScrapeResponse\Product
  * @phpstan-import-type ProfileShape from \ContextDev\Web\WebScrapeResponse\Profile
  * @phpstan-import-type ScreenshotShape from \ContextDev\Web\WebScrapeResponse\Screenshot
+ * @phpstan-import-type ActionsAppliedShape from \ContextDev\Web\WebScrapeResponse\ActionsApplied
  * @phpstan-import-type KeyMetadataShape from \ContextDev\Web\WebScrapeResponse\KeyMetadata
  *
  * @phpstan-type WebScrapeResponseShape = array{
@@ -52,6 +54,7 @@ use ContextDev\Web\WebScrapeResponse\Screenshot;
  *   requestID: string,
  *   screenshot: Screenshot|ScreenshotShape,
  *   url: string,
+ *   actionsApplied?: list<ActionsApplied|ActionsAppliedShape>|null,
  *   isPartial?: bool|null,
  *   keyMetadata?: null|KeyMetadata|KeyMetadataShape,
  * }
@@ -146,6 +149,14 @@ final class WebScrapeResponse implements BaseModel
     public string $url;
 
     /**
+     * One outcome per action in `sharedParams.actions`, in request order. Present when actions ran. When any action is not `applied`, every requested output fails with `ACTION_FAILED` and the request is not billed.
+     *
+     * @var list<ActionsApplied>|null $actionsApplied
+     */
+    #[Optional(list: ActionsApplied::class)]
+    public ?array $actionsApplied;
+
+    /**
      * `true` when at least one requested output succeeded but others failed or are incomplete. Absent otherwise.
      */
     #[Optional]
@@ -222,6 +233,7 @@ final class WebScrapeResponse implements BaseModel
      * @param Product|ProductShape $product
      * @param Profile|ProfileShape|null $profile
      * @param Screenshot|ScreenshotShape $screenshot
+     * @param list<ActionsApplied|ActionsAppliedShape>|null $actionsApplied
      * @param KeyMetadata|KeyMetadataShape|null $keyMetadata
      */
     public static function with(
@@ -239,6 +251,7 @@ final class WebScrapeResponse implements BaseModel
         string $requestID,
         Screenshot|array $screenshot,
         string $url,
+        ?array $actionsApplied = null,
         ?bool $isPartial = null,
         KeyMetadata|array|null $keyMetadata = null,
     ): self {
@@ -259,6 +272,7 @@ final class WebScrapeResponse implements BaseModel
         $self['screenshot'] = $screenshot;
         $self['url'] = $url;
 
+        null !== $actionsApplied && $self['actionsApplied'] = $actionsApplied;
         null !== $isPartial && $self['isPartial'] = $isPartial;
         null !== $keyMetadata && $self['keyMetadata'] = $keyMetadata;
 
@@ -439,6 +453,19 @@ final class WebScrapeResponse implements BaseModel
     {
         $self = clone $this;
         $self['url'] = $url;
+
+        return $self;
+    }
+
+    /**
+     * One outcome per action in `sharedParams.actions`, in request order. Present when actions ran. When any action is not `applied`, every requested output fails with `ACTION_FAILED` and the request is not billed.
+     *
+     * @param list<ActionsApplied|ActionsAppliedShape> $actionsApplied
+     */
+    public function withActionsApplied(array $actionsApplied): self
+    {
+        $self = clone $this;
+        $self['actionsApplied'] = $actionsApplied;
 
         return $self;
     }
