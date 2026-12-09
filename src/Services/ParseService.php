@@ -44,6 +44,7 @@ final class ParseService implements ParseContract
      * @param string|FileParam $body Body param
      * @param string $client query param: Client identifier for usage attribution
      * @param Extension|value-of<Extension> $extension Query param: File type hint, such as `pdf`, `docx`, `xlsx`, `pptx`, `html`, `json`, `csv`, `md`, `py`, `rtf`, `jpg`, `png`, `txt`, `warc`, or `warc.gz`. Use it when the `Content-Type` header is missing or generic.
+     * @param bool $forceOcr Query param: OCR every PDF page in the `pdf` page range, even pages with a readable text layer, and use the OCR text for each page it reads. Implies `ocr`. Adds 1 credit per page read.
      * @param bool $includeImages query param: Include image references in the Markdown
      * @param bool $includeLinks query param: Keep link URLs in the Markdown
      * @param bool $includeNumberedPages query param: Start each PDF page in the Markdown with a `<!-- page N -->` line, where `N` is the original 1-based page number
@@ -61,6 +62,7 @@ final class ParseService implements ParseContract
         string|FileParam $body,
         ?string $client = null,
         Extension|string|null $extension = null,
+        bool $forceOcr = false,
         bool $includeImages = false,
         bool $includeLinks = true,
         bool $includeNumberedPages = false,
@@ -76,6 +78,7 @@ final class ParseService implements ParseContract
             [
                 'client' => $client,
                 'extension' => $extension,
+                'forceOcr' => $forceOcr,
                 'includeImages' => $includeImages,
                 'includeLinks' => $includeLinks,
                 'includeNumberedPages' => $includeNumberedPages,

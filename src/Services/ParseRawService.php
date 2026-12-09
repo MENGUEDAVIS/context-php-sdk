@@ -39,6 +39,7 @@ final class ParseRawService implements ParseRawContract
      * @param array{
      *   client?: string,
      *   extension?: value-of<Extension>,
+     *   forceOcr?: bool,
      *   includeImages?: bool,
      *   includeLinks?: bool,
      *   includeNumberedPages?: bool,

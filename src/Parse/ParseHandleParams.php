@@ -22,6 +22,7 @@ use ContextDev\Parse\ParseHandleParams\Zdr;
  * @phpstan-type ParseHandleParamsShape = array{
  *   client?: string|null,
  *   extension?: null|Extension|value-of<Extension>,
+ *   forceOcr?: bool|null,
  *   includeImages?: bool|null,
  *   includeLinks?: bool|null,
  *   includeNumberedPages?: bool|null,
@@ -52,6 +53,12 @@ final class ParseHandleParams implements BaseModel
      */
     #[Optional(enum: Extension::class)]
     public ?string $extension;
+
+    /**
+     * OCR every PDF page in the `pdf` page range, even pages with a readable text layer, and use the OCR text for each page it reads. Implies `ocr`. Adds 1 credit per page read.
+     */
+    #[Optional]
+    public ?bool $forceOcr;
 
     /**
      * Include image references in the Markdown.
@@ -129,6 +136,7 @@ final class ParseHandleParams implements BaseModel
     public static function with(
         ?string $client = null,
         Extension|string|null $extension = null,
+        ?bool $forceOcr = null,
         ?bool $includeImages = null,
         ?bool $includeLinks = null,
         ?bool $includeNumberedPages = null,
@@ -143,6 +151,7 @@ final class ParseHandleParams implements BaseModel
 
         null !== $client && $self['client'] = $client;
         null !== $extension && $self['extension'] = $extension;
+        null !== $forceOcr && $self['forceOcr'] = $forceOcr;
         null !== $includeImages && $self['includeImages'] = $includeImages;
         null !== $includeLinks && $self['includeLinks'] = $includeLinks;
         null !== $includeNumberedPages && $self['includeNumberedPages'] = $includeNumberedPages;
@@ -176,6 +185,17 @@ final class ParseHandleParams implements BaseModel
     {
         $self = clone $this;
         $self['extension'] = $extension;
+
+        return $self;
+    }
+
+    /**
+     * OCR every PDF page in the `pdf` page range, even pages with a readable text layer, and use the OCR text for each page it reads. Implies `ocr`. Adds 1 credit per page read.
+     */
+    public function withForceOcr(bool $forceOcr): self
+    {
+        $self = clone $this;
+        $self['forceOcr'] = $forceOcr;
 
         return $self;
     }
