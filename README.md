@@ -1,266 +1,149 @@
-# Context.dev PHP SDK API library
+# context-php-jobs
 
-Context.dev is a web scraping API for AI agents and LLMs. This SDK turns any URL into clean, LLM-ready markdown, crawls whole sites, searches the web, takes screenshots and extracts structured JSON against a schema you define, all with one API key. Proxies, JavaScript rendering and anti-bot handling run on Context.dev's side, so there is no headless browser to host.
+> A high-level PHP wrapper around the official [Context.dev](https://context.dev) PHP SDK ([`context-dev/context-dev-php`](https://github.com/context-hub/context-dev-php)) for extracting **structured job listings** from any website — no headless browser, no proxies, no anti-bot wrangling.
 
-## Documentation
-
-The REST API documentation can be found on [docs.context.dev](https://docs.context.dev/).
-
-## Installation
-
-To use this package, install via Composer by adding the following to your application's `composer.json`:
-
-<!-- x-release-please-start-version -->
-
-```json
-{
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "git@github.com:context-dot-dev/context-php-sdk.git"
-    }
-  ],
-  "require": {
-    "context-dev/context-dev-php": "dev-main"
-  }
-}
-```
-
-<!-- x-release-please-end -->
-
-## Usage
-
-Set `CONTEXT_DEV_API_KEY` to your API key; the client reads it automatically.
-
-### Scrape markdown and HTML
-
-This library uses named parameters to specify optional arguments.
-Parameters with a default value must be set by name.
+Scraping job boards is painful: JavaScript rendering, Cloudflare, rate limits, rotating proxies… Context.dev handles all of that **server-side**. You pass a URL and a JSON Schema, and get clean, typed data back. This package wraps that SDK with an opinionated, jobs-focused API:
 
 ```php
-<?php
-
-use ContextDev\Client;
-
-$client = new Client();
-
-$page = $client->web->scrape(
-    url: 'https://example.com',
-    formats: ['markdown' => true, 'html' => true],
-);
-
-echo $page->markdown->data, PHP_EOL;
-echo $page->html->data, PHP_EOL;
+$jobs = (new ContextJobsClient())->extractJobs('https://weworkremotely.com/categories/remote-back-end-programming-jobs');
 ```
-
-### Extract structured JSON
-
-```php
-<?php
-
-use ContextDev\Client;
-
-$client = new Client();
-
-$page = $client->web->scrape(
-    url: 'https://example.com',
-    formats: ['json' => true],
-    jsonParams: [
-        'schema' => [
-            'type' => 'object',
-            'properties' => [
-                'title' => ['type' => ['string', 'null']],
-                'description' => ['type' => ['string', 'null']],
-            ],
-            'required' => ['title', 'description'],
-            'additionalProperties' => false,
-        ],
-    ],
-);
-
-var_dump($page->json->data);
-```
-
-### Extract relevant highlights
-
-Return the passages that answer a question about the page.
-
-```php
-<?php
-
-use ContextDev\Client;
-
-$client = new Client();
-
-$page = $client->web->scrape(
-    url: 'https://example.com',
-    formats: ['highlights' => true],
-    highlightsParams: ['query' => 'What is this domain used for?'],
-);
-
-var_dump($page->highlights->data);
-```
-
-### Take a screenshot
-
-The screenshot is returned as a base64 image data URL.
-
-```php
-<?php
-
-use ContextDev\Client;
-
-$client = new Client();
-
-$page = $client->web->scrape(
-    url: 'https://example.com',
-    formats: ['screenshot' => true],
-);
-
-var_dump($page->screenshot->data);
-```
-
-## What you can do
-
-| Task | Method |
-| --- | --- |
-| Scrape a URL to markdown, HTML, JSON, highlights or a screenshot | `$client->web->scrape` |
-| Crawl a site and get every page as markdown | `$client->web->webCrawlMd` |
-| Map every URL on a domain | `$client->web->mapUrls` |
-| Search the web | `$client->web->search` |
-| Take a screenshot of a page | `$client->web->screenshot` |
-| Parse PDFs and documents | `$client->parse->handle` |
-| Run thousands of URLs as a batch | `$client->batch->submit` |
-| Watch a page for changes | `$client->monitors->create` |
-| Look up a company's logo, colors and brand data | `$client->brand->retrieve` |
-
-## Use it from an AI agent
-
-Context.dev also ships as a plugin for [Claude](https://github.com/context-dot-dev/claude-plugin), [Cursor](https://github.com/context-dot-dev/cursor-plugin) and [Gemini CLI](https://github.com/context-dot-dev/gemini-cli-context), and as tools for [LangChain](https://github.com/context-dot-dev/langchain-context) and [Haystack](https://github.com/context-dot-dev/context-haystack).
-
-### Value Objects
-
-It is recommended to use the static `with` constructor `Dog::with(name: "Joey")`
-and named parameters to initialize value objects.
-
-However, builders are also provided `(new Dog)->withName("Joey")`.
-
-### Handling errors
-
-When the library is unable to connect to the API, or if the API returns a non-success status code (i.e., 4xx or 5xx response), a subclass of `ContextDev\Core\Exceptions\APIException` will be thrown:
-
-```php
-<?php
-
-use ContextDev\Core\Exceptions\APIConnectionException;
-use ContextDev\Core\Exceptions\RateLimitException;
-use ContextDev\Core\Exceptions\APIStatusException;
-
-try {
-  $page = $client->web->scrape(url: 'https://example.com', formats: ['markdown' => true]);
-} catch (APIConnectionException $e) {
-  echo "The server could not be reached", PHP_EOL;
-  var_dump($e->getPrevious());
-} catch (RateLimitException $e) {
-  echo "A 429 status code was received; we should back off a bit.", PHP_EOL;
-} catch (APIStatusException $e) {
-  echo "Another non-200-range status code was received", PHP_EOL;
-  echo $e->getMessage();
-}
-```
-
-Error codes are as follows:
-
-| Cause            | Error Type                     |
-| ---------------- | ------------------------------ |
-| HTTP 400         | `BadRequestException`          |
-| HTTP 401         | `AuthenticationException`      |
-| HTTP 403         | `PermissionDeniedException`    |
-| HTTP 404         | `NotFoundException`            |
-| HTTP 409         | `ConflictException`            |
-| HTTP 422         | `UnprocessableEntityException` |
-| HTTP 429         | `RateLimitException`           |
-| HTTP >= 500      | `InternalServerException`      |
-| Other HTTP error | `APIStatusException`           |
-| Timeout          | `APITimeoutException`          |
-| Network error    | `APIConnectionException`       |
-
-### Retries
-
-Certain errors will be automatically retried 2 times by default, with a short exponential backoff.
-
-Connection errors (for example, due to a network connectivity problem), 408 Request Timeout, 409 Conflict, 429 Rate Limit, >=500 Internal errors, and timeouts will all be retried by default.
-
-You can use the `maxRetries` option to configure or disable this:
-
-```php
-<?php
-
-use ContextDev\Client;
-
-// Configure the default for all requests:
-$client = new Client(requestOptions: ['maxRetries' => 0]);
-
-// Or, configure per-request:
-$result = $client->web->scrape(
-  url: 'https://example.com', formats: ['markdown' => true], requestOptions: ['maxRetries' => 5]
-);
-```
-
-## Advanced concepts
-
-### Making custom or undocumented requests
-
-#### Undocumented properties
-
-You can send undocumented parameters to any endpoint, and read undocumented response properties, like so:
-
-Note: the `extra*` parameters of the same name overrides the documented parameters.
-
-```php
-<?php
-
-$page = $client->web->scrape(
-  url: 'https://example.com',
-  formats: ['markdown' => true],
-  requestOptions: [
-    'extraQueryParams' => ['my_query_parameter' => 'value'],
-    'extraBodyParams' => ['my_body_parameter' => 'value'],
-    'extraHeaders' => ['my-header' => 'value'],
-  ],
-);
-```
-
-#### Undocumented request params
-
-If you want to explicitly send an extra param, you can do so with the `extra_query`, `extra_body`, and `extra_headers` under the `request_options:` parameter when making a request, as seen in the examples above.
-
-#### Undocumented endpoints
-
-To make requests to undocumented endpoints while retaining the benefit of auth, retries, and so on, you can make requests using `client.request`, like so:
-
-```php
-<?php
-
-$response = $client->request(
-  method: "post",
-  path: '/undocumented/endpoint',
-  query: ['dog' => 'woof'],
-  headers: ['useful-header' => 'interesting-value'],
-  body: ['hello' => 'world']
-);
-```
-
-## Versioning
-
-This package follows [SemVer](https://semver.org/spec/v2.0.0.html) conventions. As the library is in initial development and has a major version of `0`, APIs may change at any time.
-
-This package considers improvements to the (non-runtime) PHPDoc type definitions to be non-breaking changes.
 
 ## Requirements
 
-PHP 8.1.0 or higher.
+- PHP **8.1+**
+- A Context.dev API key ([context.dev](https://context.dev))
 
-## Contributing
+## Installation
 
-See [the contributing documentation](https://github.com/context-dot-dev/context-php-sdk/tree/main/CONTRIBUTING.md).
+```bash
+composer require web-intelligence-lab/context-php-jobs
+```
+
+> The package depends on `context-dev/context-dev-php` (`dev-main`) and `guzzlehttp/guzzle` (`^7.0`), which are installed automatically.
+
+## Configuration
+
+The client reads your API key from the `CONTEXT_DEV_API_KEY` environment variable (same convention as the official SDK):
+
+```bash
+export CONTEXT_DEV_API_KEY="sk-..."
+```
+
+Alternatively, inject a pre-configured SDK client:
+
+```php
+use ContextDev\Client;
+use WIL\ContextJobs\ContextJobsClient;
+
+$client = new ContextJobsClient(sdk: new Client(apiKey: 'sk-...'));
+```
+
+## Quick start
+
+```php
+<?php
+
+use WIL\ContextJobs\ContextJobsClient;
+use WIL\ContextJobs\Export\DataExporter;
+
+$client   = new ContextJobsClient(); // reads CONTEXT_DEV_API_KEY
+$jobs     = $client->extractJobs(url: 'https://example.com/careers');
+$exporter = new DataExporter();
+
+// $jobs is a list of associative arrays:
+// [
+//   ['title' => 'Senior Backend Engineer', 'company' => 'Acme', 'location' => 'Remote (EU)',
+//    'description' => '...', 'date' => '2026-12-01', 'link' => 'https://example.com/jobs/42'],
+//   ...
+// ]
+
+$exporter->toFile($jobs, 'jobs.csv');   // CSV with header + UTF-8 BOM (Excel-friendly)
+$exporter->toFile($jobs, 'jobs.json');  // pretty-printed JSON
+```
+
+### Custom schema
+
+`extractJobs()` accepts any JSON Schema describing a top-level object with a `jobs` array (see `ContextJobsClient::DEFAULT_JOB_SCHEMA` as a starting point):
+
+```php
+$jobs = $client->extractJobs(
+    url: 'https://example.com/careers',
+    schema: [
+        'type' => 'object',
+        'properties' => [
+            'jobs' => [
+                'type' => 'array',
+                'items' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'title'       => ['type' => 'string'],
+                        'salary_min'  => ['type' => ['number', 'null']],
+                        'seniority'   => ['type' => ['string', 'null']],
+                    ],
+                    'required' => ['title'],
+                ],
+            ],
+        ],
+        'required' => ['jobs'],
+    ],
+    instructions: 'Only keep engineering roles based in Europe.',
+);
+```
+
+### Raw response access
+
+Need the page Markdown or metadata too? Use the lower-level `scrape()`:
+
+```php
+$response = $client->scrape(url: 'https://example.com/careers', includeMarkdown: true);
+
+echo $response->markdown->data;
+$jobs = ContextJobsClient::parseJobsFrom($response, url: 'https://example.com/careers');
+```
+
+## Running the example
+
+```bash
+export CONTEXT_DEV_API_KEY="sk-..."
+php examples/scrape_jobs.php "https://weworkremotely.com/categories/remote-back-end-programming-jobs"
+# → writes ./jobs.csv (pass a second argument ending in .json to export JSON instead)
+```
+
+## Error handling
+
+All package errors extend `WIL\ContextJobs\Exception\ContextJobsException`:
+
+| Exception                  | When                                                        |
+| -------------------------- | ----------------------------------------------------------- |
+| `InvalidUrlException`      | The URL is not a valid `http(s)` URL.                       |
+| `ExtractionFailedException`| The API call failed (`ContextDev\Core\Exceptions\APIException` — auth, rate limit, timeout, status errors…) or the JSON output could not be produced. The original SDK exception is preserved via `getPrevious()`. |
+
+```php
+use ContextDev\Core\Exceptions\APIException;
+use WIL\ContextJobs\Exception\ExtractionFailedException;
+
+try {
+    $jobs = $client->extractJobs($url);
+} catch (ExtractionFailedException $e) {
+    $cause = $e->getPrevious(); // instanceof APIException when the API itself failed
+    error_log($e->getMessage());
+}
+```
+
+## Supported Sites
+
+Because extraction is done by an LLM over a real rendered browser session, this package works on **any public web page**, including heavily scripted job boards:
+
+| Site                     | Status | Notes                                             |
+| ------------------------ | ------ | ------------------------------------------------- |
+| Indeed                   | ✅ Good | Public search/listing pages work well.            |
+| Welcome to the Jungle    | ✅ Good | Company career pages and category listings.       |
+| Workable / Greenhouse / Lever company career pages | ✅ Good | Usually static enough for perfect extraction. |
+| LinkedIn                 | ⚠️ Not recommended | Aggressive anti-bot systems **and** explicit ToS prohibitions — scraping LinkedIn likely violates their user agreement. Use official partner APIs instead. |
+| Pages behind a login     | ❌     | Only publicly reachable pages can be scraped.     |
+
+Always review the target site's Terms of Service and applicable laws (e.g. GDPR for personal data) before scraping, and keep request rates reasonable.
+
+## License
+
+MIT © Web Intelligence Lab
